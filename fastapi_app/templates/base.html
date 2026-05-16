@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}台股決策工作台{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#ffffff',
+            muted:   '#64748b',
+            border:  '#e2e8f0',
+            ink:     '#0f172a',
+          },
+          fontFamily: {
+            sans: ['Inter','Noto Sans TC','-apple-system','sans-serif'],
+            mono: ['IBM Plex Mono','monospace'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap');
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', 'Noto Sans TC', -apple-system, sans-serif; }
+    .htmx-indicator { opacity: 0; transition: opacity 0.15s; }
+    .htmx-request .htmx-indicator { opacity: 1; }
+    /* Thin scrollbar */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 2px; }
+    /* Number formatting */
+    .num { font-family: 'IBM Plex Mono', monospace; font-size: 0.9em; }
+    .up   { color: #dc2626; }  /* 台股漲=紅 */
+    .down { color: #16a34a; }  /* 台股跌=綠 */
+    .flat { color: #64748b; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body class="bg-stone-100 min-h-full text-ink">
+
+  <!-- Top nav bar -->
+  <header class="sticky top-0 z-50 bg-white border-b border-border">
+    <div class="max-w-2xl mx-auto px-4 flex items-center justify-between h-12">
+      <a href="/" class="flex items-center gap-2 text-sm font-bold text-ink tracking-tight">
+        <span class="text-base">🏮</span>韭菜王
+      </a>
+      <nav class="flex items-center gap-1 text-sm">
+        <a href="/market"      class="nav-link {% if active == 'market' %}nav-active{% endif %}">市場</a>
+        <a href="/aftermarket" class="nav-link {% if active == 'aftermarket' %}nav-active{% endif %}">盤後</a>
+        <a href="/reports"     class="nav-link {% if active == 'reports' %}nav-active{% endif %}">報告</a>
+        <a href="/wip?feature=個股研究" class="nav-link {% if active == 'stock' %}nav-active{% endif %} opacity-40">個股</a>
+        <a href="/wip?feature=AI 分析"  class="nav-link {% if active == 'ai' %}nav-active{% endif %} opacity-40">AI</a>
+      </nav>
+    </div>
+  </header>
+
+  <style>
+    .nav-link {
+      padding: 0.25rem 0.55rem;
+      border-radius: 5px;
+      color: #64748b;
+      font-weight: 500;
+      transition: background 0.1s, color 0.1s;
+    }
+    .nav-link:hover { background: #f1f5f9; color: #0f172a; }
+    .nav-active { background: #0f172a !important; color: #fff !important; font-weight: 600; }
+  </style>
+
+  <!-- Page content -->
+  <main class="max-w-2xl mx-auto px-4 py-4 pb-safe">
+    {% block content %}{% endblock %}
+  </main>
+
+</body>
+</html>

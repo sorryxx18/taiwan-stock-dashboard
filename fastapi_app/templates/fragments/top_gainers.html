@@ -1,0 +1,20 @@
+{% if gainers %}
+<div class="space-y-1.5">
+{% for s in gainers %}
+  {% set chgp = s.get('漲跌幅', s.get('change_pct', 0)) or 0 %}
+  {% set price = s.get('收盤', s.get('price', '—')) %}
+  <div class="bg-white border border-border rounded-xl px-4 py-2.5 flex items-center justify-between">
+    <div>
+      <span class="text-xs font-mono text-muted">{{ s.get('代號', s.get('code', '')) }}</span>
+      <span class="text-sm font-semibold text-ink ml-1.5">{{ s.get('名稱', s.get('name', '')) }}</span>
+    </div>
+    <div class="text-right">
+      <div class="num text-sm font-bold up">+{{ "%.2f"|format(chgp) }}%</div>
+      <div class="num text-xs text-muted">{{ price }}</div>
+    </div>
+  </div>
+{% endfor %}
+</div>
+{% else %}
+<div class="text-sm text-muted text-center py-8">盤中資料暫無</div>
+{% endif %}

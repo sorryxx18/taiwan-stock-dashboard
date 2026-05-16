@@ -1,0 +1,59 @@
+{% if snap and snap.get('date') %}
+{% macro idx_card(label, d) %}
+{% if d %}
+<div class="bg-white border border-border rounded-xl px-3 py-2.5">
+  <div class="text-[11px] text-muted font-semibold mb-0.5 leading-tight">{{ label }}</div>
+  <div class="num text-base font-bold text-ink">{{ d.get('price','—') }}</div>
+  <div class="num text-xs font-semibold {% if d.get('change',0) > 0 %}up{% elif d.get('change',0) < 0 %}down{% else %}flat{% endif %}">
+    {% if d.get('change',0) > 0 %}+{% endif %}{{ "%.2f"|format(d.get('change',0)) }}
+    （{% if d.get('change_pct',0) > 0 %}+{% endif %}{{ "%.2f"|format(d.get('change_pct',0)) }}%）
+  </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+<!-- 4 indices grid -->
+<div class="grid grid-cols-2 gap-2 mb-3">
+  {{ idx_card("加權指數", snap.get('weighted')) }}
+  {{ idx_card("科技指數", snap.get('tech')) }}
+  {{ idx_card("高股息", snap.get('high_div')) }}
+  {{ idx_card("中型100", snap.get('midcap')) }}
+</div>
+
+<!-- Trade value + breadth -->
+<div class="bg-white border border-border rounded-xl px-4 py-2.5 mb-3 flex items-center justify-between">
+  <div class="text-sm">
+    <span class="text-muted text-xs font-semibold uppercase tracking-wide">成交值</span>
+    <span class="num font-bold ml-2">{{ snap.get('trade_value_b','—') }}億</span>
+  </div>
+  <div class="text-sm">
+    <span class="up font-semibold">▲{{ snap.get('up_count',0) }}</span>
+    <span class="text-muted mx-1">/</span>
+    <span class="down font-semibold">▼{{ snap.get('down_count',0) }}</span>
+  </div>
+</div>
+
+<!-- Leaders -->
+{% if snap.get('leaders') %}
+<div class="text-xs text-muted font-semibold uppercase tracking-wide mb-2">成交量前段</div>
+<div class="space-y-1.5">
+{% for s in snap.get('leaders', []) %}
+<div class="bg-white border border-border rounded-xl px-4 py-2 flex items-center justify-between">
+  <div>
+    <span class="text-xs font-mono text-muted">{{ s.get('code','') }}</span>
+    <span class="text-sm font-semibold text-ink ml-1.5">{{ s.get('name','') }}</span>
+  </div>
+  <div class="text-right">
+    <div class="num text-sm font-semibold text-ink">{{ s.get('price','—') }}</div>
+    <div class="num text-xs {% if s.get('change_pct',0) > 0 %}up{% elif s.get('change_pct',0) < 0 %}down{% else %}flat{% endif %}">
+      {% if s.get('change_pct',0) > 0 %}+{% endif %}{{ "%.2f"|format(s.get('change_pct',0)) }}%
+      <span class="text-muted ml-1">{{ s.get('tv_b','') }}億</span>
+    </div>
+  </div>
+</div>
+{% endfor %}
+</div>
+{% endif %}
+{% else %}
+<div class="text-sm text-muted text-center py-6">歷史資料暫無</div>
+{% endif %}

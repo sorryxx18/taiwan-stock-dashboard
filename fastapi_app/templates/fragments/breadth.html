@@ -1,0 +1,27 @@
+{% set up   = breadth.get('up', 0) %}
+{% set dn   = breadth.get('down', 0) %}
+{% set fl   = breadth.get('flat', 0) %}
+{% set tot  = breadth.get('total', 1) or 1 %}
+{% set up_w = ((up / tot) * 100) | round %}
+{% set dn_w = ((dn / tot) * 100) | round %}
+{% set fl_w = 100 - up_w - dn_w %}
+
+{% if tot > 1 %}
+<div class="bg-white border border-border rounded-xl px-4 py-3">
+  <div class="flex items-center justify-between mb-2">
+    <span class="text-xs font-semibold text-muted uppercase tracking-wide">漲跌家數</span>
+    <span class="text-xs text-muted">共 {{ tot }} 檔</span>
+  </div>
+  <!-- Bar -->
+  <div class="flex rounded-full overflow-hidden h-3 mb-2">
+    {% if up_w > 0 %}<div class="bg-red-500 flex items-center justify-center" style="width:{{ up_w }}%"></div>{% endif %}
+    {% if fl_w > 0 %}<div class="bg-gray-200" style="width:{{ fl_w }}%"></div>{% endif %}
+    {% if dn_w > 0 %}<div class="bg-green-600" style="width:{{ dn_w }}%"></div>{% endif %}
+  </div>
+  <div class="flex justify-between text-sm font-semibold">
+    <span class="up">▲ {{ up }} （{{ up_w }}%）</span>
+    <span class="flat text-xs pt-0.5">– {{ fl }}</span>
+    <span class="down">▼ {{ dn }} （{{ dn_w }}%）</span>
+  </div>
+</div>
+{% endif %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% set active = 'aftermarket' %}
+{% block title %}盤後研究{% endblock %}
+
+{% block content %}
+
+<div class="flex items-center justify-between mb-3">
+  <h2 class="text-lg font-bold text-ink tracking-tight">盤後研究</h2>
+  <span class="text-xs px-2 py-1 rounded-full bg-gray-100 text-muted border border-border font-medium">
+    📅 {{ date }}
+  </span>
+</div>
+
+<!-- 候選股追蹤 -->
+<div hx-get="/htmx/candidates" hx-trigger="load" hx-swap="innerHTML"
+  class="mb-4">
+  <div class="text-sm text-muted text-center py-4">載入候選股…</div>
+</div>
+
+<!-- 法人籌碼 -->
+<div hx-get="/htmx/institutional-rank" hx-trigger="load" hx-swap="innerHTML"
+  class="mb-4">
+  <div class="text-sm text-muted text-center py-4">載入法人籌碼…</div>
+</div>
+
+<!-- 月營收爆量 -->
+<div hx-get="/htmx/revenue-rank" hx-trigger="load" hx-swap="innerHTML"
+  class="mb-4">
+  <div class="text-sm text-muted text-center py-4">載入月營收…</div>
+</div>
+
+<!-- 市場估值 -->
+<div hx-get="/htmx/valuation" hx-trigger="load" hx-swap="innerHTML"
+  class="mb-4">
+  <div class="text-sm text-muted text-center py-4">載入估值…</div>
+</div>
+
+{% endblock %}

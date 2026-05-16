@@ -1,0 +1,42 @@
+{% if not rows %}
+<div class="text-sm text-muted text-center py-4">月營收資料未更新</div>
+{% else %}
+<div class="bg-white border border-border rounded-xl p-4 mb-2">
+  <div class="flex justify-between items-center mb-3">
+    <div class="text-sm font-bold text-ink">📈 月營收排行</div>
+    <div class="text-xs text-muted">{{ period }} &nbsp;|&nbsp; YoY排序</div>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs">
+      <thead>
+        <tr class="border-b border-border">
+          <th class="text-left py-1 pr-2 font-semibold text-muted">代號 名稱</th>
+          <th class="text-right py-1 px-1 font-semibold text-muted">月增%</th>
+          <th class="text-right py-1 px-1 font-semibold text-muted">年增%</th>
+          <th class="text-right py-1 pl-1 font-semibold text-muted">累計年增%</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr class="border-b border-gray-50 last:border-0">
+          <td class="py-1 pr-2 font-medium text-ink">{{ r.code }} {{ r.name[:6] }}</td>
+          <td class="py-1 px-1 text-right
+            {% if r.mom > 0 %}text-red-600{% elif r.mom < 0 %}text-green-700{% else %}text-muted{% endif %}
+            font-semibold">
+            {% if r.mom > 0 %}+{% endif %}{{ r.mom }}%
+          </td>
+          <td class="py-1 px-1 text-right
+            {% if r.yoy > 0 %}text-red-600 font-bold{% elif r.yoy < 0 %}text-green-700{% else %}text-muted{% endif %}">
+            {% if r.yoy > 0 %}+{% endif %}{{ r.yoy }}%
+          </td>
+          <td class="py-1 pl-1 text-right
+            {% if r.cum_yoy > 0 %}text-red-600{% elif r.cum_yoy < 0 %}text-green-700{% else %}text-muted{% endif %}">
+            {% if r.cum_yoy > 0 %}+{% endif %}{{ r.cum_yoy }}%
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}

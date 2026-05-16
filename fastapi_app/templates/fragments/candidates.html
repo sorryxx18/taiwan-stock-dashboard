@@ -1,0 +1,31 @@
+{% if candidates %}
+<div class="bg-white border border-border rounded-xl px-4 py-3 mb-3">
+  <div class="flex items-center justify-between mb-3">
+    <div class="text-xs font-semibold text-muted uppercase tracking-wide">今日候選股</div>
+    <div class="text-xs text-muted">{{ today }}</div>
+  </div>
+  <div class="space-y-3">
+  {% for c in candidates %}
+    <div class="pb-2 {% if not loop.last %}border-b border-gray-50{% endif %}">
+      <div class="flex items-baseline gap-2 mb-1">
+        <span class="text-xs font-mono text-muted">{{ c.get('code','') }}</span>
+        <span class="text-sm font-bold text-ink">{{ c.get('name','') }}</span>
+        {% if c.get('reason') %}
+        <span class="text-xs text-muted truncate">{{ c.reason[:30] }}</span>
+        {% endif %}
+      </div>
+      {% if c.get('trigger') %}
+      <div class="text-xs kw-trigger">▶ 觸發：{{ c.trigger }}</div>
+      {% endif %}
+      {% if c.get('stop') %}
+      <div class="text-xs kw-stop">✕ 停損：{{ c.stop }}</div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  </div>
+</div>
+<style>
+.kw-trigger { color: #15803D; font-weight: 600; }
+.kw-stop { color: #B91C1C; font-weight: 600; }
+</style>
+{% endif %}

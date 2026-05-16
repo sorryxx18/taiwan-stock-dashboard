@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% set active = 'market' %}
+{% block title %}市場總覽{% endblock %}
+
+{% block head %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js" charset="utf-8"></script>
+{% endblock %}
+
+{% block content %}
+
+<!-- Header + status -->
+<div class="flex items-center justify-between mb-3">
+  <h2 class="text-lg font-bold text-ink tracking-tight">市場總覽</h2>
+  <div class="flex items-center gap-2">
+    <span class="text-xs px-2 py-1 rounded-full font-semibold
+      {% if trading %}bg-red-50 text-red-600 border border-red-200
+      {% else %}bg-gray-100 text-muted border border-border{% endif %}">
+      {% if trading %}🔴 盤中{% else %}⚫ 收盤 {{ status_label.split()[-1] if status_label else '' }}{% endif %}
+    </span>
+    <!-- 歷史按鈕 -->
+    <button onclick="toggleHistory()" id="hist-btn"
+      class="text-xs px-2 py-1 rounded-full border border-border text-muted bg-white hover:border-gray-400 transition-colors">
+      📅 歷史
+    </button>
+  </div>
+</div>
+
+<!-- 歷史日期選擇器 (hidden by default) -->
+<div id="hist-panel" class="hidden mb-3">
+  <select id="date-sel"
+    class="text-sm border border-border rounded-lg px-3 py-2 bg-white text-ink w-full focus:outline-none focus:border-gray-400"
+    onchange="applyDate(this.value)">
+    <option value="{{ today }}" {% if not selected_date or selected_date == today %}selected{% endif %}>
+      📡 {{ today }}（今日即時）
+    </option>
+    {% for d in available_dates %}
+    {% if d != today %}
+    <option value="{{ d }}" {% if selected_date == d %}selected{% endif %}>
+      📅 {{ d }}
+    </option>
+    {% endif %}
+    {% endfor %}
+  </select>
+</div>
+
+<!-- Indices: 永遠顯示（TWSE MIS 週末/盤後仍有最後收盤數據） -->
+<div id="indices-panel" class="mb-4"
+  hx-get="/htmx/indices"
+  hx-trigger="load{% if trading %}, every 60s{% endif %}"
+  hx-swap="innerHTML">
+  <div class="text-sm text-muted text-center py-4">載入指數…</div>
+</div>
+{% if selected_date %}
+<div class="mb-3 bg-gray-50 border border-border rounded-xl px-4 py-2 text-xs text-muted text-center">
+  📅 熱力圖 / 法人籌碼顯示 {{ selected_date }} 歷史資料 —
+  <a href="/market" class="underline">回到今日即時</a>
+</div>
+{% endif %}
+
+<!-- 漲跌比 -->
+<div id="breadth-panel" class="mb-4"
+  hx-get="/htmx/breadth{% if selected_date %}?date={{ selected_date }}{% endif %}"
+  hx-trigger="load"
+  hx-swap="innerHTML">
+  <div class="text-sm text-muted text-center py-3">載入漲跌比…</div>
+</div>
+
+<!-- 今日：漲跌分布 -->
+{% if not selected_date %}
+<div id="dist-panel" class="mb-2"
+  hx-get="/htmx/distribution"
+  hx-trigger="load"
+  hx-swap="innerHTML">
+  <div class="text-sm text-muted text-center py-3">載入漲跌分布…</div>
+</div>
+{% else %}
+<!-- 歷史：子指數 + 成交值 + 領袖股 -->
+<div id="snapshot-panel" class="mb-3"
+  hx-get="/htmx/snapshot?date={{ selected_date }}"
+  hx-trigger="load"
+  hx-swap="innerHTML">
+  <div class="text-sm text-muted text-center py-4">載入歷史快照…</div>
+</div>
+{% endif %}
+
+<!-- 估值 + 融資（今日，HTMX） -->
+{% if not selected_date %}
+<div id="val-panel"
+  hx-get="/htmx/valuation"
+  hx-trigger="load"
+  hx-swap="innerHTML">
+</div>
+{% endif %}
+
+<!-- 候選股追蹤（今日） -->
+{% if not selected_date %}
+<div id="candidates-panel"
+  hx-get="/htmx/candidates"
+  hx-trigger="load"
+  hx-swap="innerHTML">
+</div>
+{% endif %}
+
+<!-- Tabs -->
+<div class="flex gap-0 border-b border-border mb-4 overflow-x-auto mt-2">
+  <button class="tab-btn tab-active" onclick="switchTab('heatmap', this)">🌡️ 族群熱力圖</button>
+  <button class="tab-btn" onclick="switchTab('gainers', this)">{% if trading %}🚀 漲停板{% else %}📊 漲幅榜{% endif %}</button>
+  <button class="tab-btn" onclick="switchTab('institutional', this)">🏦 法人籌碼</button>
+</div>
+
+<!-- Heatmap (Plotly treemap, loaded via JS) -->
+<div id="tab-heatmap">
+  <div id="treemap-loading" class="text-sm text-muted text-center py-12">載入熱力圖…</div>
+  <div id="treemap-div" style="width:100%;min-height:420px"></div>
+</div>
+
+<div id="tab-gainers" class="hidden"
+  hx-get="/htmx/top-gainers"
+  hx-trigger="revealed"
+  hx-swap="innerHTML">
+  <div class="text-sm text-muted text-center py-8">載入中…</div>
+</div>
+
+<div id="tab-institutional" class="hidden"
+  hx-get="/htmx/institutional{% if selected_date %}?date={{ selected_date }}{% endif %}"
+  hx-trigger="revealed"
+  hx-swap="innerHTML">
+  <div class="text-sm text-muted text-center py-8">載入中…</div>
+</div>
+
+<style>
+.tab-btn {
+  padding: 0.4rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #64748b;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.1s, border-color 0.1s;
+  margin-bottom: -1px;
+}
+.tab-btn:hover { color: #0f172a; }
+.tab-active { color: #0f172a !important; border-bottom-color: #0f172a !important; font-weight: 700; }
+</style>
+
+<script>
+// Load Plotly treemap
+function loadTreemap(date) {
+  const url = '/api/treemap-json' + (date ? '?date=' + date : '');
+  fetch(url)
+    .then(r => r.json())
+    .then(fig => {
+      if (fig.data && fig.data.length) {
+        document.getElementById('treemap-loading').style.display = 'none';
+      Plotly.react('treemap-div', fig.data, Object.assign({
+          margin: {t:4,b:4,l:4,r:4},
+          paper_bgcolor: 'rgba(0,0,0,0)',
+          height: 420,
+        }, fig.layout));
+      } else {
+        document.getElementById('treemap-div').innerHTML =
+          '<div class="text-sm text-muted text-center py-12">暫無熱力圖資料</div>';
+      }
+    })
+    .catch(() => {
+      document.getElementById('treemap-div').innerHTML =
+        '<div class="text-sm text-muted text-center py-12">熱力圖載入失敗</div>';
+    });
+}
+
+const selectedDate = "{{ selected_date or '' }}";
+loadTreemap(selectedDate || null);
+
+function switchTab(name, btn) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+  const panel = document.getElementById('tab-' + name);
+  panel.classList.remove('hidden');
+  btn.classList.add('tab-active');
+  htmx.trigger(panel, 'revealed');
+}
+
+function applyDate(d) {
+  const today = "{{ today }}";
+  window.location = (!d || d === today) ? '/market' : '/market?date=' + d;
+}
+
+function toggleHistory() {
+  const p = document.getElementById('hist-panel');
+  p.classList.toggle('hidden');
+}
+
+{% if selected_date %}
+// Show history panel if date is selected
+document.getElementById('hist-panel').classList.remove('hidden');
+{% endif %}
+</script>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ snap.get('name', code) }} {% endblock %}
+
+{% block content %}
+<div class="flex items-center gap-3 mb-4">
+  <a href="/market" class="text-muted text-sm">← 市場</a>
+  <span class="text-muted">/</span>
+  <span class="text-sm font-mono text-muted">{{ code }}</span>
+</div>
+
+{% if snap and not snap.get('error') %}
+{% set chg = snap.get('change', 0) or 0 %}
+{% set chgp = snap.get('change_pct', 0) or 0 %}
+
+<div class="bg-white border border-border rounded-xl px-4 py-4 mb-3">
+  <div class="text-xs text-muted font-mono mb-0.5">{{ snap.get('code','') }}</div>
+  <h2 class="text-xl font-extrabold text-ink tracking-tight">{{ snap.get('name','') }}</h2>
+  <div class="flex items-baseline gap-3 mt-2">
+    <span class="text-3xl font-black num text-ink">{{ snap.get('price','—') }}</span>
+    <span class="num text-lg font-bold {% if chg > 0 %}up{% elif chg < 0 %}down{% else %}flat{% endif %}">
+      {% if chg > 0 %}+{% endif %}{{ "%.2f"|format(chg) }}
+      （{% if chgp > 0 %}+{% endif %}{{ "%.2f"|format(chgp) }}%）
+    </span>
+  </div>
+</div>
+
+<div class="grid grid-cols-2 gap-2 mb-3">
+  {% macro stat(label, val, suffix='') %}
+  <div class="bg-white border border-border rounded-xl px-3 py-2.5">
+    <div class="text-xs text-muted font-semibold uppercase tracking-wide mb-0.5">{{ label }}</div>
+    <div class="num text-base font-bold text-ink">{{ val }}{{ suffix }}</div>
+  </div>
+  {% endmacro %}
+
+  {{ stat("成交量", "{:,}".format(snap.get('volume_lot',0)), " 張") }}
+  {{ stat("成交值", snap.get('tv_b','—'), " 億") }}
+  {{ stat("本益比", snap.get('pe','—'), "x" if snap.get('pe') else "") }}
+  {{ stat("殖利率", snap.get('yield_pct','—'), "%" if snap.get('yield_pct') else "") }}
+  {{ stat("淨值比", snap.get('pb','—'), "x" if snap.get('pb') else "") }}
+</div>
+
+{% elif snap.get('error') %}
+<div class="bg-white border border-border rounded-xl px-4 py-6 text-center text-muted">
+  {{ snap.error }}
+</div>
+{% else %}
+<div class="bg-white border border-border rounded-xl px-4 py-6 text-center text-muted">
+  查無資料
+</div>
+{% endif %}
+
+<!-- Global search to look up another stock -->
+<form action="" method="get" class="mt-4"
+  onsubmit="window.location='/stock/'+document.getElementById('sc').value.trim().toUpperCase();return false;">
+  <div class="flex gap-2">
+    <input id="sc" type="text" placeholder="輸入代號..." maxlength="6"
+      class="flex-1 border border-border rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:border-gray-400">
+    <button type="submit"
+      class="bg-ink text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-slate-800">查</button>
+  </div>
+</form>
+{% endblock %}

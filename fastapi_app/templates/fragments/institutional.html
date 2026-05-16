@@ -1,0 +1,71 @@
+{% macro net_badge(val) %}
+<span class="num font-bold {% if val > 0 %}up{% elif val < 0 %}down{% else %}flat{% endif %}">
+  {% if val > 0 %}+{% endif %}{{ "{:,}".format(val) }}
+</span>
+{% endmacro %}
+
+{% if institutional and institutional.get('date') %}
+{% set foreign = institutional.get('foreign', 0) %}
+{% set trust   = institutional.get('trust', 0) %}
+{% set dealer  = institutional.get('dealer', 0) %}
+{% set total   = institutional.get('total', 0) %}
+{% set top_buy  = institutional.get('top_buy', []) %}
+{% set top_sell = institutional.get('top_sell', []) %}
+
+<!-- Summary row -->
+<div class="grid grid-cols-2 gap-2 mb-4">
+  <div class="bg-white border border-border rounded-xl px-3 py-3 col-span-2">
+    <div class="text-xs text-muted font-semibold uppercase tracking-wide mb-1">三大法人合計</div>
+    <div class="text-2xl font-black num {% if total > 0 %}up{% elif total < 0 %}down{% else %}flat{% endif %}">
+      {% if total > 0 %}+{% endif %}{{ "{:,}".format(total) }} 張
+    </div>
+    <div class="flex gap-4 mt-2 text-xs text-muted">
+      <span>外資 {{ net_badge(foreign) }} 張</span>
+      <span>投信 {{ net_badge(trust) }} 張</span>
+      <span>自營 {{ net_badge(dealer) }} 張</span>
+    </div>
+  </div>
+</div>
+
+<!-- Top buy / sell -->
+<div class="grid grid-cols-1 gap-4">
+  {% if top_buy %}
+  <div>
+    <div class="text-xs font-semibold text-muted uppercase tracking-wide mb-2">▲ 法人買超</div>
+    <div class="space-y-1.5">
+      {% for s in top_buy %}
+      <div class="bg-white border border-border rounded-xl px-4 py-2.5 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-mono text-muted">{{ s.get('代號','') }}</span>
+          <span class="text-sm font-semibold text-ink ml-1.5">{{ s.get('名稱','') }}</span>
+        </div>
+        <span class="num text-sm font-bold up">+{{ "{:,}".format(s.get('買賣超',0)) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if top_sell %}
+  <div>
+    <div class="text-xs font-semibold text-muted uppercase tracking-wide mb-2">▼ 法人賣超</div>
+    <div class="space-y-1.5">
+      {% for s in top_sell %}
+      <div class="bg-white border border-border rounded-xl px-4 py-2.5 flex items-center justify-between">
+        <div>
+          <span class="text-xs font-mono text-muted">{{ s.get('代號','') }}</span>
+          <span class="text-sm font-semibold text-ink ml-1.5">{{ s.get('名稱','') }}</span>
+        </div>
+        <span class="num text-sm font-bold down">{{ "{:,}".format(s.get('買賣超',0)) }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="text-xs text-muted text-right mt-3">資料日期：{{ institutional.get('date','') }} ｜ 單位：張</div>
+
+{% else %}
+<div class="text-sm text-muted text-center py-8">法人資料暫無（每日 21:00 後更新）</div>
+{% endif %}

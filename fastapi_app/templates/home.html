@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}台股決策工作台{% endblock %}
+
+{% block content %}
+<div class="mt-2 mb-6">
+  <p class="text-xs text-muted font-medium tracking-widest uppercase mb-1">TW STOCK WORKBENCH</p>
+  <h1 class="text-2xl font-extrabold text-ink tracking-tight leading-tight">台股決策工作台</h1>
+  <p class="text-sm text-muted mt-1">市場總覽、決策報告，集中在同一個入口。</p>
+</div>
+
+<!-- Main nav cards -->
+<div class="grid grid-cols-1 gap-3">
+
+  <a href="/market" class="card-nav group">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-xs text-muted font-semibold uppercase tracking-wider mb-1">市場總覽</div>
+        <div class="text-base font-bold text-ink">大盤指數 · 法人籌碼 · 產業熱力圖</div>
+      </div>
+      <span class="text-muted group-hover:text-ink transition-colors text-lg">→</span>
+    </div>
+  </a>
+
+  <a href="/reports" class="card-nav group">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-xs text-muted font-semibold uppercase tracking-wider mb-1">決策報告</div>
+        <div class="text-base font-bold text-ink">晨報 · 盤後檢討 · 候選股驗收</div>
+      </div>
+      <span class="text-muted group-hover:text-ink transition-colors text-lg">→</span>
+    </div>
+  </a>
+
+  <a href="/wip?feature=個股研究" class="card-nav opacity-50 pointer-events-auto">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-xs text-muted font-semibold uppercase tracking-wider mb-1">個股研究
+          <span class="ml-2 bg-gray-100 text-gray-400 text-[10px] font-bold px-1.5 py-0.5 rounded">開發中</span>
+        </div>
+        <div class="text-base font-bold text-gray-400">技術面 · 籌碼 · AI 分析</div>
+      </div>
+      <span class="text-gray-300 text-lg">→</span>
+    </div>
+  </a>
+
+  <a href="/wip?feature=策略雷達" class="card-nav opacity-50">
+    <div class="flex items-center justify-between">
+      <div>
+        <div class="text-xs text-muted font-semibold uppercase tracking-wider mb-1">策略雷達
+          <span class="ml-2 bg-gray-100 text-gray-400 text-[10px] font-bold px-1.5 py-0.5 rounded">開發中</span>
+        </div>
+        <div class="text-base font-bold text-gray-400">選股策略 · 回測 · 訊號偵測</div>
+      </div>
+      <span class="text-gray-300 text-lg">→</span>
+    </div>
+  </a>
+
+</div>
+
+<style>
+.card-nav {
+  display: block;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  box-shadow: 0 1px 3px rgba(15,23,42,0.05);
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.card-nav:hover {
+  border-color: #94a3b8;
+  box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+}
+</style>
+{% endblock %}

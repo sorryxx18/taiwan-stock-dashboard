@@ -1,0 +1,57 @@
+{% if dist and dist.buckets %}
+{% set up   = dist.get('up', 0) %}
+{% set dn   = dist.get('down', 0) %}
+{% set fl   = dist.get('flat', 0) %}
+{% set tot  = dist.get('total', 1) or 1 %}
+{% set up_p = ((up / tot) * 100) | round(2) %}
+{% set dn_p = ((dn / tot) * 100) | round(2) %}
+{% set fl_p = (100 - up_p - dn_p) | round(2) %}
+
+<div class="bg-white border border-border rounded-xl px-4 pt-3 pb-2 mb-2">
+  <div class="text-xs font-semibold text-muted uppercase tracking-wide mb-2">漲跌幅分布</div>
+  <div id="dist-chart" style="height:150px;width:100%"></div>
+  <!-- 底部漸層橫條 -->
+  <div style="display:flex;height:14px;border-radius:4px;overflow:hidden;margin-top:6px">
+    <div style="width:{{ up_p }}%;background:linear-gradient(to right,#991B1B,#FCA5A5);
+      display:flex;align-items:center;padding-left:6px;
+      font-size:0.65rem;font-weight:700;color:white;white-space:nowrap">
+      ▲ {{ up }}
+    </div>
+    <div style="width:{{ fl_p }}%;background:#D1D5DB"></div>
+    <div style="width:{{ dn_p }}%;background:linear-gradient(to right,#BBF7D0,#166534);
+      display:flex;align-items:center;justify-content:flex-end;padding-right:6px;
+      font-size:0.65rem;font-weight:700;color:white;white-space:nowrap">
+      ▼ {{ dn }}
+    </div>
+  </div>
+  <div style="font-size:0.65rem;color:#9CA3AF;text-align:right;margin-top:2px">{{ tot }} 檔</div>
+</div>
+
+<script>
+(function() {
+  const buckets = {{ dist.buckets | tojson }};
+  const labels  = buckets.map(b => b[0]);
+  const counts  = buckets.map(b => b[1]);
+  const colors  = buckets.map(b => b[2]);
+
+  Plotly.react('dist-chart', [{
+    type: 'bar',
+    x: labels,
+    y: counts,
+    marker: { color: colors },
+    text: counts.map(c => c ? String(c) : ''),
+    textposition: 'outside',
+    textfont: { size: 10, color: '#9CA3AF' },
+  }], {
+    height: 150,
+    margin: { t: 8, b: 28, l: 0, r: 0 },
+    paper_bgcolor: 'rgba(0,0,0,0)',
+    plot_bgcolor: 'rgba(0,0,0,0)',
+    showlegend: false,
+    xaxis: { tickfont: { size: 10, color: '#9CA3AF' }, showgrid: false, zeroline: false },
+    yaxis: { visible: false },
+    bargap: 0.15,
+  }, { displayModeBar: false, staticPlot: true });
+})();
+</script>
+{% endif %}

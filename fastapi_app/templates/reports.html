@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% set active = 'reports' %}
+{% block title %}決策報告{% endblock %}
+
+{% block content %}
+
+<!-- Type tabs -->
+<div class="flex gap-0 border-b border-border mb-4">
+  <a href="/reports?type=晨報"
+    class="tab-btn {% if selected_type == '晨報' %}tab-active{% endif %}">☀️ 晨報</a>
+  <a href="/reports?type=盤後檢討"
+    class="tab-btn {% if selected_type == '盤後檢討' %}tab-active{% endif %}">🌙 盤後</a>
+  <a href="/reports?type=週六盤點"
+    class="tab-btn {% if selected_type == '週六盤點' %}tab-active{% endif %}">📊 一週盤點</a>
+  <a href="/reports?type=週日預測"
+    class="tab-btn {% if selected_type == '週日預測' %}tab-active{% endif %}">🎯 下週佈局</a>
+</div>
+
+<!-- Date selector -->
+{% if selected_type == '晨報' %}{% set pool = morning %}
+{% elif selected_type == '盤後檢討' %}{% set pool = review %}
+{% elif selected_type == '週六盤點' %}{% set pool = weekly_review %}
+{% else %}{% set pool = weekly_pick %}{% endif %}
+{% if pool %}
+<div class="mb-4">
+  <select class="text-sm border border-border rounded-lg px-3 py-2 bg-white text-ink w-full focus:outline-none focus:border-gray-400"
+    onchange="window.location='/reports?type={{ selected_type }}&date='+this.value">
+    {% for r in pool %}
+    <option value="{{ r.date }}" {% if selected and selected.date == r.date %}selected{% endif %}>
+      📅 {{ r.date }}{% if loop.first %} （最新）{% endif %}
+    </option>
+    {% endfor %}
+  </select>
+</div>
+{% endif %}
+
+<!-- Report content - rendered directly -->
+{% if report_html %}
+{{ report_html | safe }}
+{% elif selected %}
+<div class="text-sm text-muted text-center py-8">報告內容無法載入</div>
+{% else %}
+<div class="text-sm text-muted text-center py-8">尚無報告</div>
+{% endif %}
+
+<style>
+.tab-btn {
+  display: inline-block;
+  padding: 0.4rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #64748b;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.1s, border-color 0.1s;
+  margin-bottom: -1px;
+  text-decoration: none;
+}
+.tab-btn:hover { color: #0f172a; }
+.tab-active { color: #0f172a !important; border-bottom-color: #0f172a !important; font-weight: 700; }
+</style>
+{% endblock %}

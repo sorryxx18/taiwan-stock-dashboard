@@ -1,0 +1,72 @@
+{% macro heatmap_color(chg) %}
+  {% if chg >= 6 %}bg-red-800 text-white
+  {% elif chg >= 3 %}bg-red-600 text-white
+  {% elif chg >= 1 %}bg-red-400 text-white
+  {% elif chg >= 0.3 %}bg-red-200 text-red-900
+  {% elif chg >= -0.3 %}bg-gray-100 text-gray-700
+  {% elif chg >= -1 %}bg-green-200 text-green-900
+  {% elif chg >= -3 %}bg-green-500 text-white
+  {% elif chg >= -6 %}bg-green-700 text-white
+  {% else %}bg-green-900 text-white
+  {% endif %}
+{% endmacro %}
+
+{% if heatmap %}
+<!-- Heatmap grid -->
+<div class="grid grid-cols-2 gap-2">
+{% for row in heatmap %}
+  {% set chg = row.get('avg_change', 0) or 0 %}
+  {% set up  = row.get('up_count', 0) %}
+  {% set dn  = row.get('down_count', 0) %}
+  {% set fl  = row.get('flat_count', 0) %}
+  {% set tv  = row.get('total_trade_value', 0) or 0 %}
+  {% set tv_b = (tv / 1e8) | round(1) %}
+  {% set ttl = (up + dn + fl) or 1 %}
+  {% set up_w = ((up / ttl) * 100) | round %}
+
+  <div class="rounded-xl p-3 cursor-default {{ heatmap_color(chg) }}"
+    onclick="toggleDetail(this)">
+    <!-- Industry name + change -->
+    <div class="flex items-start justify-between mb-1">
+      <span class="text-xs font-bold leading-tight">{{ row.get('industry', '') }}</span>
+      <span class="text-sm font-black num ml-1 whitespace-nowrap">
+        {% if chg > 0 %}+{% endif %}{{ "%.2f"|format(chg) }}%
+      </span>
+    </div>
+    <!-- Mini up/down bar -->
+    <div class="flex rounded-full overflow-hidden h-1 mb-2 opacity-60">
+      {% if up_w > 0 %}<div class="bg-red-500" style="width:{{ up_w }}%"></div>{% endif %}
+      {% if (100 - up_w) > 0 %}<div class="bg-green-600" style="width:{{ 100 - up_w }}%"></div>{% endif %}
+    </div>
+    <!-- Stats -->
+    <div class="flex justify-between text-[11px] opacity-80">
+      <span>▲{{ up }} ▼{{ dn }}</span>
+      <span class="num">{{ tv_b }}億</span>
+    </div>
+
+    <!-- Expandable detail (hidden by default) -->
+    <div class="detail hidden mt-2 pt-2 border-t border-white border-opacity-20 text-[11px] space-y-0.5">
+      {% if row.get('leaders') %}
+        <div class="font-semibold opacity-70 mb-1">強勢股</div>
+        {% for s in row.get('leaders', [])[:3] %}
+        <div class="flex justify-between">
+          <span>{{ s.get('名稱','') }}</span>
+          <span class="num">{% set sp = s.get('漲跌幅',0) %}{% if sp > 0 %}+{% endif %}{{ "%.1f"|format(sp) }}%</span>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+</div>
+
+<script>
+function toggleDetail(tile) {
+  const d = tile.querySelector('.detail');
+  if (d) d.classList.toggle('hidden');
+}
+</script>
+
+{% else %}
+<div class="text-sm text-muted text-center py-8">產業資料暫無（今日尚未同步或休市）</div>
+{% endif %}
